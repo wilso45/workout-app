@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Workout" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Workout</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --panel: #11151d;
+      --panel2: #151a24;
+      --panel3: #0d1118;
+      --text: #f1f4f8;
+      --muted: #8892a3;
+      --muted2: #677082;
+      --line: #252c38;
+      --accent: #9ec5ff;
+      --accent2: #c7a9ff;
+      --good: #8be0b2;
+      --warn: #ffd38a;
+      --bad: #ff9b9b;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 24px;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(158,197,255,.12), transparent 30%),
+        radial-gradient(circle at 95% 10%, rgba(199,169,255,.10), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 88px;
+    }
+    header.top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin: 8px 0 18px;
+    }
+    .quote-header {
+      background: transparent;
+      border: 0;
+    }
+    .top-quote {
+      max-width: 760px;
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: clamp(32px, 7vw, 64px);
+      letter-spacing: -.06em;
+      line-height: .95;
+      margin-top: 8px;
+    }
+    h2 { font-size: 24px; letter-spacing: -.03em; }
+    h3 { font-size: 17px; letter-spacing: -.02em; }
+    .date-pill {
+      white-space: nowrap;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: rgba(17,21,29,.8);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .grid { display: grid; gap: 14px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)), var(--panel);
+      border: 1px solid rgba(255,255,255,.075);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card.flat { box-shadow: none; background: var(--panel3); }
+    .today-hero {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .contract-card {
+      display: grid;
+      gap: 14px;
+    }
+    .contract-row {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 5px rgba(139,224,178,.09);
+      flex: none;
+    }
+    .workout-name {
+      font-size: 29px;
+      line-height: 1;
+      letter-spacing: -.05em;
+      font-weight: 850;
+    }
+    .subtle { color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .mini { color: var(--muted2); font-size: 12px; line-height: 1.35; }
+    .quote-text {
+      font-size: 21px;
+      line-height: 1.18;
+      letter-spacing: -.025em;
+      margin-bottom: 12px;
+    }
+    .word {
+      font-size: 34px;
+      letter-spacing: -.05em;
+      font-weight: 850;
+      margin-bottom: 4px;
+    }
+    .example { color: #cbd5e1; margin-top: 10px; font-style: italic; line-height: 1.45; }
+    .cards { display: grid; gap: 14px; margin-top: 14px; }
+    .exercise-card {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .dial {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: conic-gradient(var(--accent) 0deg, var(--line) 0deg 360deg);
+      touch-action: none;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 24px rgba(0,0,0,.22);
+    }
+    .dial::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #0b0f16;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .dial-inner { position: relative; text-align: center; z-index: 1; }
+    .dial-value { font-size: 26px; font-weight: 850; letter-spacing: -.04em; }
+    .dial-unit { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .exercise-main { display: grid; gap: 10px; min-width: 0; }
+    .exercise-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .exercise-title { font-size: 20px; font-weight: 820; letter-spacing: -.03em; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255,255,255,.08); }
+    .btn.primary { background: var(--text); color: #070a10; border-color: var(--text); }
+    .btn.danger { color: var(--bad); }
+    .btn.ghost { background: transparent; }
+    .btn.small { padding: 8px 10px; font-size: 12px; }
+    .progress-line {
+      height: 8px;
+      background: #202634;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-line > span {
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+    }
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(8,10,15,.78);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255,255,255,.075);
+    }
+    .nav-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--text); background: var(--panel2); border-color: var(--line); }
+    .view { display:none; }
+    .view.active { display:block; }
+    .section-title { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin: 22px 0 12px; }
+    .history-list, .preview-list, .settings-list { display:grid; gap: 12px; }
+    .day-row {
+      display:flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items:flex-start;
+    }
+    .pill-row { display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px; }
+    .input, textarea, select {
+      width: 100%;
+      background: #0b0f16;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 13px;
+      outline: none;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    label { display:grid; gap:6px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .form-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; }
+    .exercise-editor {
+      display:grid;
+      gap:10px;
+      padding:12px;
+      border-radius:18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      margin-top: 10px;
+    }
+    .editor-row { display:grid; grid-template-columns: 1.5fr .8fr .8fr; gap:8px; }
+    .switch-row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .switch-row input { width: 20px; height:20px; accent-color: var(--accent); }
+    .empty { padding: 28px; text-align:center; color: var(--muted); border:1px dashed var(--line); border-radius: var(--radius); }
+    .note { margin-top: 12px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(12px);
+      background: #f3f6fb;
+      color: #080a0f;
+      padding: 11px 14px;
+      border-radius: 999px;
+      font-weight: 850;
+      opacity: 0;
+      pointer-events: none;
+      transition: .22s ease;
+      z-index: 30;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display:none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.58);
+      z-index: 40;
+      display:none;
+      align-items: flex-end;
+      padding: 14px;
+    }
+    .modal-backdrop.show { display:flex; }
+    .modal {
+      max-width: 700px;
+      width: 100%;
+      margin: 0 auto;
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--panel);
+      border:1px solid var(--line);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 760px) {
+      .grid.two { grid-template-columns: 1fr; }
+      .exercise-card { grid-template-columns: 112px 1fr; gap: 13px; }
+      .dial { width: 112px; height: 112px; }
+      .dial-value { font-size: 23px; }
+      .exercise-title { font-size: 18px; }
+      .form-grid, .editor-row { grid-template-columns: 1fr; }
+      header.top { align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top quote-header">
+      <div class="top-quote">
+        <p class="quote-text" id="quoteText"></p>
+        <p class="subtle" id="quoteAuthor"></p>
+      </div>
+      <div class="date-pill" id="datePill"></div>
+    </header>
+
+    <main>
+      <section id="todayView" class="view active">
+        <div class="today-hero grid two">
+          <div class="card contract-card">
+            <div class="contract-row">
+              <div>
+                <div class="eyebrow">Today’s contract</div>
+                <div class="workout-name" id="todayWorkoutName"></div>
+              </div>
+              <span class="status-dot" id="statusDot"></span>
+            </div>
+            <p class="subtle" id="todaySummary"></p>
+            <div class="progress-line"><span id="dayProgress"></span></div>
+            <div class="actions">
+              <button class="btn primary" id="finishDayBtn">Finish day</button>
+              <button class="btn" id="overrideBtn">Change today</button>
+              <button class="btn ghost" id="minimumBtn">Minimum</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Spanish word</div>
+            <div class="word" id="spanishWord"></div>
+            <p class="subtle" id="spanishMeaning"></p>
+            <p class="example" id="spanishExample"></p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <div>
+            <h2>Log</h2>
+            <p class="subtle">Drag the circles or use the buttons. Targets repeat unless completed.</p>
+          </div>
+        </div>
+        <div class="cards" id="exerciseCards"></div>
+        <div class="card note">
+          <label>Notes
+            <textarea id="todayNotes" placeholder="How did it feel? Any pain? Any change for tomorrow?"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section id="previewView" class="view">
+        <div class="section-title">
+          <div>
+            <h2>Preview</h2>
+            <p class="subtle">The next two weeks. This updates when you edit the plan.</p>
+          </div>
+        </div>
+        <div id="previewList" class="preview-list"></div>
+      </section>
+
+      <section id="historyView" class="view">
+        <div class="section-title">
+          <div>
+            <h2>History</h2>
+            <p class="subtle">Past days are stored on this device. Export data before changing phones or browsers.</p>
+          </div>
+          <button class="btn small" id="exportBtnTop">Export</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <div class="section-title">
+          <div>
+            <h2>Settings</h2>
+            <p class="subtle">Everything here is changeable. Keep the app simple: edit only what you actually use.</p>
+          </div>
+        </div>
+        <div class="settings-list">
+          <div class="card">
+            <h3>General</h3>
+            <div class="form-grid" style="margin-top:12px;">
+              <label>Protein target
+                <input class="input" id="proteinTarget" type="number" min="0" step="5" />
+              </label>
+              <label>Minimum day push-ups
+                <input class="input" id="minPushups" type="number" min="0" step="5" />
+              </label>
+              <label>Minimum day pull-ups
+                <input class="input" id="minPullups" type="number" min="0" step="1" />
+              </label>
+              <label>Minimum day core reps
+                <input class="input" id="minCore" type="number" min="0" step="5" />
+              </label>
+            </div>
+            <div class="actions" style="margin-top:14px;">
+              <button class="btn primary" id="saveGeneralBtn">Save general</button>
+              <button class="btn" id="exportBtn">Export data</button>
+              <label class="btn" style="display:inline-flex; cursor:pointer;">Import data<input id="importInput" type="file" accept="application/json" class="hidden" /></label>
+              <button class="btn danger" id="resetBtn">Reset all</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Progression rules</h3>
+            <p class="subtle" style="margin-top:10px;">Completed exercises progress. Missed exercises repeat. Pull-ups use reps first, then added weight. Push-ups use reps first, then added load/difficulty. Squats add weight. Running repeats unless you edit it.</p>
+          </div>
+          <div class="card">
+            <div class="switch-row">
+              <div>
+                <h3>Weekly plan</h3>
+                <p class="subtle" style="margin-top:6px;">Tap a day to edit the workout, exercises, targets and whether it is required.</p>
+              </div>
+              <button class="btn small" id="resetPlanBtn">Reset plan</button>
+            </div>
+            <div id="planEditor" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="nav-btn active" data-view="todayView">Today</button>
+      <button class="nav-btn" data-view="previewView">Preview</button>
+      <button class="nav-btn" data-view="historyView">History</button>
+      <button class="nav-btn" data-view="settingsView">Settings</button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Edit</h2>
+        <button class="btn small" id="closeModalBtn">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SPANISH_WORDS = [
+  {
+    "word": "empeño",
+    "meaning": "determined effort",
+    "example": "Con empeño, se puede mejorar poco a poco."
+  },
+  {
+    "word": "constancia",
+    "meaning": "consistency, steadiness",
+    "example": "La constancia vale más que un día perfecto."
+  },
+  {
+    "word": "entereza",
+    "meaning": "composure, inner strength",
+    "example": "Necesito entereza cuando no tengo ganas."
+  },
+  {
+    "word": "afán",
+    "meaning": "eagerness, drive",
+    "example": "Tengo un afán de mejorar."
+  },
+  {
+    "word": "tesón",
+    "meaning": "persistence, grit",
+    "example": "El tesón se demuestra en los días difíciles."
+  },
+  {
+    "word": "desvelo",
+    "meaning": "worry, sleepless effort",
+    "example": "El progreso a veces exige desvelo."
+  },
+  {
+    "word": "sosiego",
+    "meaning": "calm, stillness",
+    "example": "Después de entrenar siento sosiego."
+  },
+  {
+    "word": "brío",
+    "meaning": "vigour, energy",
+    "example": "Hoy entrené con brío."
+  },
+  {
+    "word": "ímpetu",
+    "meaning": "impulse, force, drive",
+    "example": "Empecé el entrenamiento con ímpetu."
+  },
+  {
+    "word": "desgana",
+    "meaning": "reluctance, lack of motivation",
+    "example": "Entrené a pesar de la desgana."
+  },
+  {
+    "word": "flaquear",
+    "meaning": "to weaken, to falter",
+    "example": "No quiero flaquear justo al final."
+  },
+  {
+    "word": "sobrellevar",
+    "meaning": "to cope with, to endure",
+    "example": "Tengo que sobrellevar el cansancio."
+  },
+  {
+    "word": "sobreponerse",
+    "meaning": "to overcome, to recover from",
+    "example": "Me sobrepuse a una mala semana."
+  },
+  {
+    "word": "afianzar",
+    "meaning": "to consolidate, to strengthen",
+    "example": "Quiero afianzar este hábito."
+  },
+  {
+    "word": "forjar",
+    "meaning": "to forge, to shape through effort",
+    "example": "El carácter se forja con acciones pequeñas."
+  },
+  {
+    "word": "arraigar",
+    "meaning": "to take root",
+    "example": "El hábito empieza a arraigar."
+  },
+  {
+    "word": "desvanecerse",
+    "meaning": "to fade away",
+    "example": "La motivación puede desvanecerse."
+  },
+  {
+    "word": "recaer",
+    "meaning": "to relapse, fall back",
+    "example": "No quiero recaer en la pereza."
+  },
+  {
+    "word": "postergar",
+    "meaning": "to postpone",
+    "example": "Postergar el entrenamiento siempre lo hace peor."
+  },
+  {
+    "word": "aplazar",
+    "meaning": "to delay",
+    "example": "No voy a aplazar lo importante."
+  },
+  {
+    "word": "escatimar",
+    "meaning": "to skimp on",
+    "example": "No debo escatimar en descanso."
+  },
+  {
+    "word": "rendir",
+    "meaning": "to perform, to yield",
+    "example": "Hoy rendí mejor que ayer."
+  },
+  {
+    "word": "desempeñarse",
+    "meaning": "to perform, to function",
+    "example": "Me desempeñé bien en las dominadas."
+  },
+  {
+    "word": "machacar",
+    "meaning": "to hammer away at, to grind",
+    "example": "Hay que machacar lo básico."
+  },
+  {
+    "word": "madrugar",
+    "meaning": "to wake up early",
+    "example": "Madrugué para entrenar antes de estudiar."
+  },
+  {
+    "word": "compaginar",
+    "meaning": "to balance two things",
+    "example": "Tengo que compaginar estudio y entrenamiento."
+  },
+  {
+    "word": "aprovechar",
+    "meaning": "to make good use of",
+    "example": "Aproveché la tarde para correr."
+  },
+  {
+    "word": "encarar",
+    "meaning": "to face, confront",
+    "example": "Voy a encarar el día con calma."
+  },
+  {
+    "word": "asumir",
+    "meaning": "to accept, take on",
+    "example": "Asumo la responsabilidad de mi progreso."
+  },
+  {
+    "word": "plantearse",
+    "meaning": "to set oneself, to consider",
+    "example": "Me planteé una meta más difícil."
+  },
+  {
+    "word": "alcanzable",
+    "meaning": "achievable",
+    "example": "La meta debe ser exigente pero alcanzable."
+  },
+  {
+    "word": "llevadero",
+    "meaning": "bearable, manageable",
+    "example": "El entrenamiento fue duro pero llevadero."
+  },
+  {
+    "word": "agotador",
+    "meaning": "exhausting",
+    "example": "Fue un día agotador."
+  },
+  {
+    "word": "paulatino",
+    "meaning": "gradual",
+    "example": "El progreso real suele ser paulatino."
+  },
+  {
+    "word": "tajante",
+    "meaning": "firm, decisive",
+    "example": "Tomé una decisión tajante."
+  },
+  {
+    "word": "terco",
+    "meaning": "stubborn",
+    "example": "A veces hay que ser terco con lo importante."
+  },
+  {
+    "word": "reacio",
+    "meaning": "reluctant",
+    "example": "Estaba reacio a empezar."
+  },
+  {
+    "word": "propenso",
+    "meaning": "prone, likely to",
+    "example": "Soy propenso a dejar las cosas para después."
+  },
+  {
+    "word": "escueto",
+    "meaning": "brief, stripped back",
+    "example": "Mi plan debe ser escueto y claro."
+  },
+  {
+    "word": "rotundo",
+    "meaning": "clear, decisive, emphatic",
+    "example": "Fue una victoria rotunda."
+  },
+  {
+    "word": "ajeno",
+    "meaning": "foreign to, not one’s own",
+    "example": "La excusa debe sentirse ajena."
+  },
+  {
+    "word": "pendiente",
+    "meaning": "pending, still to do",
+    "example": "Me queda una serie pendiente."
+  },
+  {
+    "word": "a duras penas",
+    "meaning": "barely, with great difficulty",
+    "example": "Terminé la última serie a duras penas."
+  },
+  {
+    "word": "de golpe",
+    "meaning": "suddenly, all at once",
+    "example": "No se cambia de golpe."
+  },
+  {
+    "word": "a largo plazo",
+    "meaning": "in the long term",
+    "example": "Estoy pensando a largo plazo."
+  },
+  {
+    "word": "sin falta",
+    "meaning": "without fail",
+    "example": "Voy a entrenar sin falta."
+  },
+  {
+    "word": "de antemano",
+    "meaning": "beforehand",
+    "example": "Preparé la rutina de antemano."
+  },
+  {
+    "word": "por cuenta propia",
+    "meaning": "independently",
+    "example": "Estoy entrenando por cuenta propia."
+  },
+  {
+    "word": "hacer hincapié en",
+    "meaning": "to emphasise",
+    "example": "Quiero hacer hincapié en la técnica."
+  },
+  {
+    "word": "dar por sentado",
+    "meaning": "to take for granted",
+    "example": "No debo dar por sentado mi progreso."
+  },
+  {
+    "word": "llevar a cabo",
+    "meaning": "to carry out",
+    "example": "Hoy llevé a cabo el plan."
+  },
+  {
+    "word": "poner en práctica",
+    "meaning": "to put into practice",
+    "example": "Puse en práctica el plan."
+  },
+  {
+    "word": "estar a la altura",
+    "meaning": "to be up to the standard",
+    "example": "Quiero estar a la altura de mi meta."
+  },
+  {
+    "word": "valer la pena",
+    "meaning": "to be worth it",
+    "example": "El esfuerzo vale la pena."
+  },
+  {
+    "word": "quedarse corto",
+    "meaning": "to fall short",
+    "example": "Me quedé corto en los abdominales."
+  },
+  {
+    "word": "sacar adelante",
+    "meaning": "to get through, to pull off",
+    "example": "Saqué adelante el entrenamiento."
+  },
+  {
+    "word": "venirse abajo",
+    "meaning": "to fall apart emotionally",
+    "example": "No me vine abajo después de fallar."
+  },
+  {
+    "word": "echarse atrás",
+    "meaning": "to back out",
+    "example": "No voy a echarme atrás."
+  },
+  {
+    "word": "dar la cara",
+    "meaning": "to face responsibility",
+    "example": "Hoy toca dar la cara."
+  },
+  {
+    "word": "tener altibajos",
+    "meaning": "to have ups and downs",
+    "example": "El progreso tiene altibajos."
+  },
+  {
+    "word": "umbral",
+    "meaning": "threshold",
+    "example": "Estoy subiendo mi umbral de esfuerzo."
+  },
+  {
+    "word": "lastre",
+    "meaning": "burden, drag, weight",
+    "example": "La pereza es un lastre."
+  },
+  {
+    "word": "anhelo",
+    "meaning": "longing, deep desire",
+    "example": "Tengo el anhelo de ser más fuerte."
+  },
+  {
+    "word": "desquite",
+    "meaning": "comeback, revenge, payback",
+    "example": "Mañana será mi desquite."
+  },
+  {
+    "word": "respaldo",
+    "meaning": "support, backing",
+    "example": "El registro me da respaldo."
+  },
+  {
+    "word": "huella",
+    "meaning": "trace, mark",
+    "example": "Cada sesión deja una huella."
+  },
+  {
+    "word": "quiebre",
+    "meaning": "break, rupture, turning point",
+    "example": "Hoy puede ser un quiebre."
+  },
+  {
+    "word": "desfase",
+    "meaning": "mismatch, lag, imbalance",
+    "example": "Hay un desfase entre lo que quiero y lo que hago."
+  },
+  {
+    "word": "replantear",
+    "meaning": "to rethink, reconsider",
+    "example": "Tengo que replantear mi rutina."
+  },
+  {
+    "word": "matizar",
+    "meaning": "to qualify, add nuance",
+    "example": "Hay que matizar: descansar no es rendirse."
+  },
+  {
+    "word": "esbozar",
+    "meaning": "to sketch, outline",
+    "example": "Esbocé un plan para la semana."
+  },
+  {
+    "word": "sopesar",
+    "meaning": "to weigh up",
+    "example": "Sopesé si debía descansar."
+  },
+  {
+    "word": "albergar",
+    "meaning": "to harbour, hold",
+    "example": "Albergo la ambición de mejorar."
+  },
+  {
+    "word": "suscitar",
+    "meaning": "to provoke, bring about",
+    "example": "El fracaso suscitó más empeño."
+  },
+  {
+    "word": "acarrear",
+    "meaning": "to bring about, carry consequences",
+    "example": "Saltarse el descanso puede acarrear lesiones."
+  },
+  {
+    "word": "atenuar",
+    "meaning": "to reduce, soften",
+    "example": "Un buen calentamiento atenúa el riesgo."
+  },
+  {
+    "word": "agravar",
+    "meaning": "to worsen",
+    "example": "Entrenar con dolor puede agravar una lesión."
+  },
+  {
+    "word": "despojarse de",
+    "meaning": "to strip oneself of",
+    "example": "Tengo que despojarme de excusas."
+  },
+  {
+    "word": "eludir",
+    "meaning": "to avoid, evade",
+    "example": "No voy a eludir el trabajo difícil."
+  },
+  {
+    "word": "perseverar",
+    "meaning": "to persevere",
+    "example": "Perseverar es volver cuando cuesta."
+  }
+];
+    const QUOTES = [
+  {
+    "text": "Waste no more time arguing about what a good man should be. Be one.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "This world is mere change, and this life, opinion.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "The art of life is more like the wrestler's art than the dancer's.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "Look within. Within is the fountain of good.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "The best way of avenging thyself is not to become like the wrong-doer.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "That which is not good for the bee-hive cannot be good for the bees.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "Be like the promontory against which the waves continually break.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "If it is not right, do not do it; if it is not true, do not say it.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "The universe is transformation: life is opinion.",
+    "author": "Marcus Aurelius",
+    "work": "Meditations"
+  },
+  {
+    "text": "Some things are in our control and others not.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "Men are disturbed, not by things, but by the principles and notions which they form concerning things.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "Demand not that events should happen as you wish; but wish them to happen as they do happen.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "Sickness is an impediment to the body, but not to the will.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "Remember that you are an actor in a drama.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "First say to yourself what you would be; and then do what you have to do.",
+    "author": "Epictetus",
+    "work": "Discourses"
+  },
+  {
+    "text": "No man is free who is not master of himself.",
+    "author": "Epictetus",
+    "work": "Discourses"
+  },
+  {
+    "text": "It is impossible for a man to learn what he thinks he already knows.",
+    "author": "Epictetus",
+    "work": "Discourses"
+  },
+  {
+    "text": "If you wish to improve, be content to appear clueless or stupid.",
+    "author": "Epictetus",
+    "work": "Enchiridion"
+  },
+  {
+    "text": "For it is not death or pain that is to be feared, but the fear of pain or death.",
+    "author": "Epictetus",
+    "work": "Discourses"
+  },
+  {
+    "text": "It is not that we have a short time to live, but that we waste much of it.",
+    "author": "Seneca",
+    "work": "On the Shortness of Life"
+  },
+  {
+    "text": "We suffer more often in imagination than in reality.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "No man was ever wise by chance.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "Associate with those who will make a better man of you.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "Only time can heal what reason cannot.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "He who is brave is free.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "The mind should be allowed some relaxation.",
+    "author": "Seneca",
+    "work": "On Tranquillity of Mind"
+  },
+  {
+    "text": "As is a tale, so is life: not how long it is, but how good it is.",
+    "author": "Seneca",
+    "work": "Letters from a Stoic"
+  },
+  {
+    "text": "Without music, life would be a mistake.",
+    "author": "Friedrich Nietzsche",
+    "work": "Twilight of the Idols"
+  },
+  {
+    "text": "Only those thoughts that come by walking have any value.",
+    "author": "Friedrich Nietzsche",
+    "work": "Twilight of the Idols"
+  },
+  {
+    "text": "What does not destroy me, makes me stronger.",
+    "author": "Friedrich Nietzsche",
+    "work": "Twilight of the Idols"
+  },
+  {
+    "text": "One must still have chaos in oneself to give birth to a dancing star.",
+    "author": "Friedrich Nietzsche",
+    "work": "Thus Spake Zarathustra"
+  },
+  {
+    "text": "Become what thou art.",
+    "author": "Friedrich Nietzsche",
+    "work": "Thus Spake Zarathustra"
+  },
+  {
+    "text": "For the things we have to learn before we can do them, we learn by doing them.",
+    "author": "Aristotle",
+    "work": "Nicomachean Ethics"
+  },
+  {
+    "text": "We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.",
+    "author": "Aristotle",
+    "work": "Nicomachean Ethics"
+  },
+  {
+    "text": "One swallow does not make a summer, nor does one day.",
+    "author": "Aristotle",
+    "work": "Nicomachean Ethics"
+  },
+  {
+    "text": "The present inquiry does not aim at theoretical knowledge like the others.",
+    "author": "Aristotle",
+    "work": "Nicomachean Ethics"
+  },
+  {
+    "text": "We are not studying in order to know what virtue is, but to become good.",
+    "author": "Aristotle",
+    "work": "Nicomachean Ethics"
+  },
+  {
+    "text": "The unexamined life is not worth living.",
+    "author": "Plato",
+    "work": "Apology"
+  },
+  {
+    "text": "No evil can happen to a good man, either in life or after death.",
+    "author": "Plato",
+    "work": "Apology"
+  },
+  {
+    "text": "The beginning is the most important part of the work.",
+    "author": "Plato",
+    "work": "Republic"
+  },
+  {
+    "text": "Trust thyself: every heart vibrates to that iron string.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Self-Reliance"
+  },
+  {
+    "text": "Nothing is at last sacred but the integrity of your own mind.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Self-Reliance"
+  },
+  {
+    "text": "Whoso would be a man must be a nonconformist.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Self-Reliance"
+  },
+  {
+    "text": "A foolish consistency is the hobgoblin of little minds.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Self-Reliance"
+  },
+  {
+    "text": "To be great is to be misunderstood.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Self-Reliance"
+  },
+  {
+    "text": "Do the thing and you shall have the power.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Compensation"
+  },
+  {
+    "text": "Nothing great was ever achieved without enthusiasm.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Circles"
+  },
+  {
+    "text": "The mass of men lead lives of quiet desperation.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "I went to the woods because I wished to live deliberately.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "Simplicity, simplicity, simplicity!",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "If you have built castles in the air, your work need not be lost.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "Things do not change; we change.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "Our life is frittered away by detail.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "Live in each season as it passes.",
+    "author": "Henry David Thoreau",
+    "work": "Walden"
+  },
+  {
+    "text": "The road of excess leads to the palace of wisdom.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "He who desires, but acts not, breeds pestilence.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "Energy is eternal delight.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "No bird soars too high, if he soars with his own wings.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "You never know what is enough unless you know what is more than enough.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "A fool sees not the same tree that a wise man sees.",
+    "author": "William Blake",
+    "work": "The Marriage of Heaven and Hell"
+  },
+  {
+    "text": "I exist as I am, that is enough.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "I am large, I contain multitudes.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "I tramp a perpetual journey.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "Not I, nor any one else can travel that road for you.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "You must travel it by yourself.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself"
+  },
+  {
+    "text": "Henceforth I ask not good-fortune, I myself am good-fortune.",
+    "author": "Walt Whitman",
+    "work": "Song of the Open Road"
+  },
+  {
+    "text": "Resist much, obey little.",
+    "author": "Walt Whitman",
+    "work": "Leaves of Grass"
+  },
+  {
+    "text": "Hope is the thing with feathers.",
+    "author": "Emily Dickinson",
+    "work": "Hope is the thing with feathers"
+  },
+  {
+    "text": "I dwell in Possibility.",
+    "author": "Emily Dickinson",
+    "work": "I dwell in Possibility"
+  },
+  {
+    "text": "Tell all the truth but tell it slant.",
+    "author": "Emily Dickinson",
+    "work": "Tell all the truth but tell it slant"
+  },
+  {
+    "text": "The Brain is wider than the Sky.",
+    "author": "Emily Dickinson",
+    "work": "The Brain is wider than the Sky"
+  },
+  {
+    "text": "Not knowing when the dawn will come I open every door.",
+    "author": "Emily Dickinson",
+    "work": "Not knowing when the dawn will come"
+  },
+  {
+    "text": "This above all: to thine own self be true.",
+    "author": "William Shakespeare",
+    "work": "Hamlet"
+  },
+  {
+    "text": "There is nothing either good or bad, but thinking makes it so.",
+    "author": "William Shakespeare",
+    "work": "Hamlet"
+  },
+  {
+    "text": "The readiness is all.",
+    "author": "William Shakespeare",
+    "work": "Hamlet"
+  },
+  {
+    "text": "Cowards die many times before their deaths; The valiant never taste of death but once.",
+    "author": "William Shakespeare",
+    "work": "Julius Caesar"
+  },
+  {
+    "text": "Sweet are the uses of adversity.",
+    "author": "William Shakespeare",
+    "work": "As You Like It"
+  },
+  {
+    "text": "Our doubts are traitors.",
+    "author": "William Shakespeare",
+    "work": "Measure for Measure"
+  },
+  {
+    "text": "Action is eloquence.",
+    "author": "William Shakespeare",
+    "work": "Coriolanus"
+  },
+  {
+    "text": "Ripeness is all.",
+    "author": "William Shakespeare",
+    "work": "King Lear"
+  },
+  {
+    "text": "Strong reasons make strong actions.",
+    "author": "William Shakespeare",
+    "work": "King John"
+  },
+  {
+    "text": "Things won are done; joy's soul lies in the doing.",
+    "author": "William Shakespeare",
+    "work": "Troilus and Cressida"
+  },
+  {
+    "text": "For hatred does not cease by hatred at any time.",
+    "author": "Dhammapada",
+    "work": "Dhammapada"
+  },
+  {
+    "text": "The world does not know that we must all come to an end here.",
+    "author": "Dhammapada",
+    "work": "Dhammapada"
+  },
+  {
+    "text": "All that we are is the result of what we have thought.",
+    "author": "Dhammapada",
+    "work": "Dhammapada"
+  },
+  {
+    "text": "Let us then live happily, not hating those who hate us.",
+    "author": "Dhammapada",
+    "work": "Dhammapada"
+  }
+];
+
+    const STORAGE_KEY = "workout_app_v1";
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const shortDayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const defaultState = () => ({
+      settings: { proteinTarget: 120, minPushups: 20, minPullups: 5, minCore: 20 },
+      logs: {},
+      progression: {},
+      overrides: {},
+      plan: [
+        { day: 0, name: "Rest", required: false, summary: "No formal workout. Walk, stretch, eat properly.", exercises: [] },
+        { day: 1, name: "Chest", required: true, summary: "Chest first. Simple hypertrophy. Quality reps.", exercises: [
+          ex("decline_pushups", "Decline push-ups", 60, "reps", "3 × 20", "push_high"),
+          ex("pike_pushups", "Pike push-ups", 24, "reps", "3 × 8", "range_8_12"),
+          ex("hanging_knee_raises", "Hanging knee raises", 30, "reps", "3 × 10", "range_10_15")
+        ]},
+        { day: 2, name: "Pull", required: true, summary: "Pull-ups are the priority. Back, biceps, core.", exercises: [
+          ex("pullups", "Pull-ups", 24, "reps", "3 × 8", "pullups"),
+          ex("chinups", "Chin-ups", 18, "reps", "3 × 6", "range_6_10"),
+          ex("hollow_hold", "Hollow hold", 60, "sec", "3 × 20 sec", "hold")
+        ]},
+        { day: 3, name: "Run optional", required: false, summary: "A short run if it feels good. No guilt if skipped.", exercises: [
+          ex("run_3k", "Run", 3, "km", "3 km", "run"),
+          ex("broad_jumps", "Broad jumps", 20, "reps", "5 × 4", "none"),
+          ex("bird_dogs", "Bird dogs", 20, "reps", "2 × 10", "none")
+        ]},
+        { day: 4, name: "Chest + arms", required: true, summary: "Chest again, then arms. Short and direct.", exercises: [
+          ex("weighted_pushups", "Weighted or deficit push-ups", 45, "reps", "3 × 15", "push_high"),
+          ex("close_grip_pushups", "Close-grip push-ups", 45, "reps", "3 × 15", "push_high"),
+          ex("dips", "Dips", 24, "reps", "3 × 8", "range_8_12")
+        ]},
+        { day: 5, name: "Pull + core", required: true, summary: "Second pull exposure. Back and abs.", exercises: [
+          ex("pullups", "Pull-ups", 24, "reps", "3 × 8", "pullups"),
+          ex("backpack_curls", "Backpack curls", 30, "reps", "3 × 10", "range_10_15"),
+          ex("hanging_knee_raises", "Hanging knee raises", 30, "reps", "3 × 10", "range_10_15")
+        ]},
+        { day: 6, name: "Gym optional", required: false, summary: "Use the gym for load: squats, chest, shoulders, arms.", exercises: [
+          ex("squats", "Squats", 3, "sets", "3 × 5", "squat"),
+          ex("incline_db_press", "Incline dumbbell press", 24, "reps", "3 × 8", "range_8_12"),
+          ex("pec_deck", "Pec deck", 30, "reps", "3 × 10", "range_10_15"),
+          ex("cable_lateral_raises", "Cable lateral raises", 36, "reps", "3 × 12", "range_10_15"),
+          ex("preacher_curls", "Preacher curls", 30, "reps", "3 × 10", "range_10_15"),
+          ex("tricep_isolation", "Tricep isolation", 30, "reps", "3 × 10", "range_10_15"),
+          ex("cable_crunches", "Cable crunches", 36, "reps", "3 × 12", "range_10_15")
+        ]}
+      ]
+    });
+
+    function ex(id, name, target, unit, prescription, rule) {
+      return { id, name, target, unit, prescription, rule };
+    }
+
+    let state = loadState();
+    let activeView = "todayView";
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      try {
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          logs: parsed.logs || {},
+          progression: parsed.progression || {},
+          overrides: parsed.overrides || {},
+          plan: Array.isArray(parsed.plan) ? parsed.plan : base.plan
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function todayKey() { return toKey(new Date()); }
+    function toKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function parseKey(key) { const [y,m,d] = key.split("-").map(Number); return new Date(y, m - 1, d); }
+    function formatDate(key, full = false) {
+      const d = parseKey(key);
+      return d.toLocaleDateString(undefined, { weekday: full ? "long" : "short", day: "numeric", month: "short" });
+    }
+    function hash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return Math.abs(h >>> 0);
+    }
+    function pickDaily(arr, salt, key = todayKey()) { return arr[hash(`${key}-${salt}`) % arr.length]; }
+    function getDayTemplate(key = todayKey()) {
+      if (state.overrides[key]) return state.overrides[key];
+      const dow = parseKey(key).getDay();
+      return state.plan.find(d => Number(d.day) === dow) || state.plan[0];
+    }
+    function getLog(key = todayKey()) {
+      if (!state.logs[key]) state.logs[key] = { items: {}, protein: 0, notes: "", finished: false, completedAt: null };
+      return state.logs[key];
+    }
+    function getExerciseTarget(exercise) {
+      const prog = state.progression[exercise.id];
+      if (!prog) return { ...exercise };
+      const updated = { ...exercise };
+      if (typeof prog.target === "number") updated.target = prog.target;
+      if (prog.prescription) updated.prescription = prog.prescription;
+      if (prog.weight && prog.weight > 0) updated.prescription = `${updated.prescription} · +${prog.weight} kg`;
+      if (prog.load && prog.load > 0) updated.prescription = `${updated.prescription} · ${prog.load} kg`;
+      return updated;
+    }
+    function todayExercises(key = todayKey()) {
+      const template = getDayTemplate(key);
+      const items = template.exercises.map(getExerciseTarget);
+      items.push({ id: "protein", name: "Protein", target: Number(state.settings.proteinTarget) || 120, unit: "g", prescription: "daily target", rule: "none" });
+      return items;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderToday();
+      renderPreview();
+      renderHistory();
+      renderSettings();
+      saveState();
+    }
+    function renderHeader() {
+      document.getElementById("datePill").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" });
+    }
+    function renderToday() {
+      const key = todayKey();
+      const template = getDayTemplate(key);
+      const log = getLog(key);
+      const word = pickDaily(SPANISH_WORDS, "spanish", key);
+      const quote = pickDaily(QUOTES, "quote", key);
+      document.getElementById("todayWorkoutName").textContent = template.name;
+      document.getElementById("todaySummary").textContent = template.summary || "Open the app. Know what to do. Log it. Move on.";
+      document.getElementById("spanishWord").textContent = word.word;
+      document.getElementById("spanishMeaning").textContent = word.meaning;
+      document.getElementById("spanishExample").textContent = word.example;
+      document.getElementById("quoteText").textContent = "“" + quote.text + "”";
+      document.getElementById("quoteAuthor").textContent = `${quote.author}, ${quote.work}`;
+      document.getElementById("todayNotes").value = log.notes || "";
+
+      const cards = document.getElementById("exerciseCards");
+      cards.innerHTML = "";
+      const items = todayExercises(key);
+      if (template.exercises.length === 0) {
+        cards.innerHTML = `<div class="empty">Rest day. Protein is still loggable below.</div>`;
+      }
+      items.forEach(item => cards.appendChild(renderExerciseCard(key, item)));
+      updateDayProgress();
+    }
+    function renderExerciseCard(key, item) {
+      const log = getLog(key);
+      const current = Number(item.id === "protein" ? log.protein || 0 : log.items[item.id] || 0);
+      const target = Math.max(Number(item.target) || 1, 1);
+      const pct = Math.min(current / target, 1);
+      const card = document.createElement("div");
+      card.className = "card exercise-card";
+      card.innerHTML = `
+        <div class="dial" data-id="${escapeAttr(item.id)}" style="background: conic-gradient(var(--accent) ${pct * 360}deg, var(--line) 0deg 360deg);">
+          <div class="dial-inner">
+            <div class="dial-value"><span>${formatNumber(current)}</span>/<span>${formatNumber(target)}</span></div>
+            <div class="dial-unit">${escapeHtml(item.unit)}</div>
+          </div>
+        </div>
+        <div class="exercise-main">
+          <div class="exercise-top">
+            <div>
+              <div class="exercise-title">${escapeHtml(item.name)}</div>
+              <div class="subtle">${escapeHtml(item.prescription || "")}</div>
+            </div>
+            <span class="badge">${current >= target ? "complete" : "target"}</span>
+          </div>
+          <div class="progress-line"><span style="width:${pct * 100}%"></span></div>
+          <div class="actions">
+            ${quickButtons(item).map(v => `<button class="btn small" data-delta="${v}" data-id="${escapeAttr(item.id)}">${v > 0 ? "+" : ""}${formatNumber(v)}</button>`).join("")}
+            <button class="btn small" data-set="0" data-id="${escapeAttr(item.id)}">reset</button>
+            <button class="btn small" data-set="${target}" data-id="${escapeAttr(item.id)}">done</button>
+          </div>
+        </div>`;
+      card.querySelectorAll("[data-delta]").forEach(btn => btn.addEventListener("click", () => changeValue(key, item.id, Number(btn.dataset.delta), target)));
+      card.querySelectorAll("[data-set]").forEach(btn => btn.addEventListener("click", () => setValue(key, item.id, Number(btn.dataset.set), target)));
+      attachDial(card.querySelector(".dial"), key, item.id, target);
+      return card;
+    }
+    function quickButtons(item) {
+      if (item.unit === "km") return [0.5, 1];
+      if (item.unit === "g") return [20, 30, 40, -10];
+      if (item.unit === "sets") return [1, -1];
+      if ((item.target || 0) <= 30) return [1, 3, 5, -1];
+      if (item.unit === "sec") return [10, 20, -10];
+      return [5, 10, 20, -5];
+    }
+    function setValue(key, id, value, target, rerender = true) {
+      const log = getLog(key);
+      const v = Math.max(0, Math.min(Number(value), target));
+      if (id === "protein") log.protein = v;
+      else log.items[id] = v;
+      if (rerender) renderToday();
+      else { saveState(); updateDayProgress(); }
+      return v;
+    }
+    function changeValue(key, id, delta, target) {
+      const log = getLog(key);
+      const current = id === "protein" ? Number(log.protein || 0) : Number(log.items[id] || 0);
+      setValue(key, id, current + delta, target);
+    }
+    function paintExerciseCard(card, value, target) {
+      const pct = Math.min(value / Math.max(target, 1), 1);
+      const dial = card.querySelector(".dial");
+      const valueBox = card.querySelector(".dial-value");
+      const line = card.querySelector(".progress-line > span");
+      const badge = card.querySelector(".badge");
+      dial.style.background = `conic-gradient(var(--accent) ${pct * 360}deg, var(--line) 0deg 360deg)`;
+      valueBox.innerHTML = `<span>${formatNumber(value)}</span>/<span>${formatNumber(target)}</span>`;
+      line.style.width = `${pct * 100}%`;
+      badge.textContent = value >= target ? "complete" : "target";
+    }
+    function attachDial(el, key, id, target) {
+      const card = el.closest(".exercise-card");
+      const update = (ev) => {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const x = ev.clientX - cx;
+        const y = ev.clientY - cy;
+        let angle = Math.atan2(y, x) * 180 / Math.PI + 90;
+        if (angle < 0) angle += 360;
+        const raw = angle / 360 * target;
+        const step = target <= 10 ? .1 : 1;
+        const value = Number((Math.round(raw / step) * step).toFixed(1));
+        const saved = setValue(key, id, value, target, false);
+        paintExerciseCard(card, saved, target);
+      };
+      el.addEventListener("pointerdown", (ev) => {
+        el.setPointerCapture(ev.pointerId);
+        update(ev);
+        const move = (e) => update(e);
+        const up = () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerup", up);
+          el.removeEventListener("pointercancel", up);
+          renderToday();
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointercancel", up);
+      });
+    }
+    function updateDayProgress() {
+      const key = todayKey();
+      const log = getLog(key);
+      const items = todayExercises(key).filter(i => i.id !== "protein");
+      if (items.length === 0) {
+        document.getElementById("dayProgress").style.width = "100%";
+        document.getElementById("statusDot").style.background = "var(--warn)";
+        return;
+      }
+      const ratios = items.map(i => Math.min((Number(log.items[i.id] || 0)) / Math.max(Number(i.target)||1,1), 1));
+      const avg = ratios.reduce((a,b)=>a+b,0) / items.length;
+      document.getElementById("dayProgress").style.width = `${avg * 100}%`;
+      document.getElementById("statusDot").style.background = avg >= 1 ? "var(--good)" : avg > 0 ? "var(--warn)" : "var(--muted2)";
+    }
+    function finishDay() {
+      const key = todayKey();
+      const log = getLog(key);
+      const template = getDayTemplate(key);
+      log.notes = document.getElementById("todayNotes").value || "";
+      log.finished = true;
+      log.completedAt = new Date().toISOString();
+      log.workoutName = template.name;
+      log.snapshot = todayExercises(key).map(item => ({ ...item, logged: item.id === "protein" ? Number(log.protein || 0) : Number(log.items[item.id] || 0) }));
+      applyProgression(log.snapshot.filter(i => i.id !== "protein"));
+      saveState();
+      showToast("Day saved");
+      renderAll();
+    }
+    function applyProgression(items) {
+      items.forEach(item => {
+        const logged = Number(item.logged || 0);
+        const target = Number(item.target || 0);
+        if (!target || logged < target) return;
+        const rule = item.rule || "none";
+        const prog = state.progression[item.id] || { target: target, weight: 0, load: 0, reps: parsePrescriptionReps(item.prescription), passes: 0 };
+        prog.passes = (prog.passes || 0) + 1;
+        if (rule === "pullups") {
+          let reps = prog.reps || parsePrescriptionReps(item.prescription) || 8;
+          let weight = prog.weight || 0;
+          if (reps < 12) reps += 1;
+          else { weight += 2.5; reps = 6; }
+          prog.reps = reps; prog.weight = weight; prog.target = reps * 3; prog.prescription = `3 × ${reps}`;
+        } else if (rule === "push_high") {
+          let reps = prog.reps || parsePrescriptionReps(item.prescription) || Math.round(target/3);
+          let weight = prog.weight || 0;
+          if (reps < 25) reps += 1;
+          else { weight += 2.5; reps = 15; }
+          prog.reps = reps; prog.weight = weight; prog.target = reps * 3; prog.prescription = `3 × ${reps}`;
+        } else if (rule === "range_8_12") {
+          let reps = prog.reps || parsePrescriptionReps(item.prescription) || 8;
+          if (reps < 12) reps += 1; else reps = 8;
+          prog.reps = reps; prog.target = reps * 3; prog.prescription = `3 × ${reps}`;
+        } else if (rule === "range_6_10") {
+          let reps = prog.reps || parsePrescriptionReps(item.prescription) || 6;
+          if (reps < 10) reps += 1; else reps = 6;
+          prog.reps = reps; prog.target = reps * 3; prog.prescription = `3 × ${reps}`;
+        } else if (rule === "range_10_15") {
+          let reps = prog.reps || parsePrescriptionReps(item.prescription) || 10;
+          if (reps < 15) reps += 1; else reps = 10;
+          prog.reps = reps; prog.target = reps * 3; prog.prescription = `3 × ${reps}`;
+        } else if (rule === "hold") {
+          prog.target = target + 15; prog.prescription = `total ${prog.target} sec`;
+        } else if (rule === "squat") {
+          prog.load = (prog.load || 40) + 2.5; prog.target = target; prog.prescription = `3 × 5`;
+        } else if (rule === "run") {
+          prog.target = target; prog.prescription = item.prescription;
+        } else {
+          return;
+        }
+        state.progression[item.id] = prog;
+      });
+    }
+    function parsePrescriptionReps(prescription) {
+      const m = String(prescription || "").match(/×\s*(\d+)/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function renderPreview() {
+      const list = document.getElementById("previewList");
+      list.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(); d.setDate(d.getDate() + i);
+        const key = toKey(d);
+        const template = getDayTemplate(key);
+        const items = todayExercises(key).filter(x => x.id !== "protein");
+        const card = document.createElement("div");
+        card.className = "card flat";
+        card.innerHTML = `
+          <div class="day-row">
+            <div>
+              <div class="eyebrow">${i === 0 ? "Today" : formatDate(key)}</div>
+              <h3>${escapeHtml(template.name)}</h3>
+              <p class="subtle" style="margin-top:6px;">${escapeHtml(template.summary || "")}</p>
+            </div>
+            <span class="badge">${template.required ? "required" : "optional"}</span>
+          </div>
+          <div class="pill-row">
+            ${items.length ? items.map(item => `<span class="badge">${escapeHtml(item.name)} · ${escapeHtml(item.prescription || item.target + " " + item.unit)}</span>`).join("") : `<span class="badge">rest</span>`}
+          </div>`;
+        list.appendChild(card);
+      }
+    }
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      const keys = Object.keys(state.logs).sort().reverse();
+      if (!keys.length) { list.innerHTML = `<div class="empty">No history yet. Finish a day to save the record.</div>`; return; }
+      keys.slice(0, 60).forEach(key => {
+        const log = state.logs[key];
+        const snapshot = log.snapshot || [];
+        const workout = log.workoutName || getDayTemplate(key).name;
+        const card = document.createElement("div");
+        card.className = "card flat";
+        const completeCount = snapshot.filter(i => i.id !== "protein" && Number(i.logged || 0) >= Number(i.target || 1)).length;
+        const totalCount = snapshot.filter(i => i.id !== "protein").length;
+        card.innerHTML = `
+          <div class="day-row">
+            <div>
+              <div class="eyebrow">${formatDate(key, true)}</div>
+              <h3>${escapeHtml(workout)}</h3>
+              <p class="subtle" style="margin-top:6px;">${totalCount ? `${completeCount}/${totalCount} exercises complete` : "rest day"} · protein ${formatNumber(log.protein || 0)} g</p>
+            </div>
+            <span class="badge">${log.finished ? "saved" : "draft"}</span>
+          </div>
+          <div class="pill-row">
+            ${snapshot.filter(i => i.id !== "protein").map(i => `<span class="badge">${escapeHtml(i.name)} ${formatNumber(i.logged || 0)}/${formatNumber(i.target || 0)} ${escapeHtml(i.unit || "")}</span>`).join("")}
+          </div>
+          ${log.notes ? `<p class="subtle" style="margin-top:12px;">${escapeHtml(log.notes)}</p>` : ""}`;
+        list.appendChild(card);
+      });
+    }
+    function renderSettings() {
+      document.getElementById("proteinTarget").value = state.settings.proteinTarget;
+      document.getElementById("minPushups").value = state.settings.minPushups;
+      document.getElementById("minPullups").value = state.settings.minPullups;
+      document.getElementById("minCore").value = state.settings.minCore;
+      const editor = document.getElementById("planEditor");
+      editor.innerHTML = "";
+      state.plan.slice().sort((a,b)=>a.day-b.day).forEach(day => {
+        const div = document.createElement("div");
+        div.className = "card flat";
+        div.style.marginBottom = "10px";
+        div.innerHTML = `
+          <div class="day-row">
+            <div>
+              <div class="eyebrow">${dayNames[Number(day.day)]}</div>
+              <h3>${escapeHtml(day.name)}</h3>
+              <p class="subtle" style="margin-top:6px;">${escapeHtml(day.summary || "")}</p>
+            </div>
+            <button class="btn small">Edit</button>
+          </div>
+          <div class="pill-row">${day.exercises.length ? day.exercises.map(e => `<span class="badge">${escapeHtml(e.name)} · ${escapeHtml(e.prescription)}</span>`).join("") : `<span class="badge">rest</span>`}</div>`;
+        div.querySelector("button").addEventListener("click", () => openDayEditor(day.day));
+        editor.appendChild(div);
+      });
+    }
+
+    function openDayEditor(dayIndex, overrideKey = null) {
+      const day = overrideKey ? getDayTemplate(overrideKey) : state.plan.find(d => Number(d.day) === Number(dayIndex));
+      const working = JSON.parse(JSON.stringify(day));
+      showModal(`${overrideKey ? "Change today" : "Edit " + dayNames[dayIndex]}`, renderDayEditorHTML(working, !!overrideKey));
+      const body = document.getElementById("modalBody");
+      const exerciseWrap = body.querySelector("#exerciseEditorWrap");
+      const redrawExercises = () => {
+        exerciseWrap.innerHTML = "";
+        working.exercises.forEach((exr, index) => exerciseWrap.appendChild(renderExerciseEditorRow(working, exr, index, redrawExercises)));
+      };
+      redrawExercises();
+      body.querySelector("#addExerciseBtn").addEventListener("click", () => {
+        working.exercises.push(ex(`custom_${Date.now()}`, "New exercise", 10, "reps", "2 × 5", "none"));
+        redrawExercises();
+      });
+      body.querySelector("#saveDayBtn").addEventListener("click", () => {
+        working.name = body.querySelector("#editDayName").value.trim() || "Custom";
+        working.summary = body.querySelector("#editDaySummary").value.trim();
+        working.required = body.querySelector("#editDayRequired").checked;
+        if (overrideKey) state.overrides[overrideKey] = working;
+        else {
+          const idx = state.plan.findIndex(d => Number(d.day) === Number(dayIndex));
+          if (idx >= 0) state.plan[idx] = working;
+        }
+        closeModal(); renderAll(); showToast("Plan saved");
+      });
+      body.querySelector("#clearOverrideBtn")?.addEventListener("click", () => {
+        delete state.overrides[overrideKey]; closeModal(); renderAll(); showToast("Override cleared");
+      });
+    }
+    function renderDayEditorHTML(day, isOverride) {
+      return `
+        <div class="grid">
+          <label>Workout name<input id="editDayName" class="input" value="${escapeAttr(day.name)}"></label>
+          <label>Summary<textarea id="editDaySummary">${escapeHtml(day.summary || "")}</textarea></label>
+          <label class="switch-row" style="display:flex;"><span>Required day</span><input id="editDayRequired" type="checkbox" ${day.required ? "checked" : ""}></label>
+          <div id="exerciseEditorWrap"></div>
+          <div class="actions">
+            <button class="btn" id="addExerciseBtn">Add exercise</button>
+            <button class="btn primary" id="saveDayBtn">Save</button>
+            ${isOverride ? `<button class="btn danger" id="clearOverrideBtn">Clear override</button>` : ""}
+          </div>
+        </div>`;
+    }
+    function renderExerciseEditorRow(day, exr, index, redraw) {
+      const wrap = document.createElement("div");
+      wrap.className = "exercise-editor";
+      wrap.innerHTML = `
+        <div class="editor-row">
+          <label>Name<input class="input" data-field="name" value="${escapeAttr(exr.name)}"></label>
+          <label>Target<input class="input" data-field="target" type="number" step="0.5" min="0" value="${escapeAttr(exr.target)}"></label>
+          <label>Unit<input class="input" data-field="unit" value="${escapeAttr(exr.unit)}"></label>
+        </div>
+        <div class="editor-row">
+          <label>Prescription<input class="input" data-field="prescription" value="${escapeAttr(exr.prescription || "")}"></label>
+          <label>Rule<select class="input" data-field="rule">
+            ${ruleOptions(exr.rule)}
+          </select></label>
+          <label>Key<input class="input" data-field="id" value="${escapeAttr(exr.id)}"></label>
+        </div>
+        <button class="btn small danger">Remove</button>`;
+      wrap.querySelectorAll("[data-field]").forEach(input => input.addEventListener("change", () => {
+        const field = input.dataset.field;
+        exr[field] = field === "target" ? Number(input.value) : input.value;
+      }));
+      wrap.querySelector("button").addEventListener("click", () => { day.exercises.splice(index, 1); redraw(); });
+      return wrap;
+    }
+    function ruleOptions(current) {
+      const opts = [
+        ["none", "No auto-progress"], ["pullups", "Pull-ups: 8 to 12, add weight"], ["push_high", "Push-ups: 15 to 25, add difficulty"],
+        ["range_8_12", "8 to 12 reps"], ["range_6_10", "6 to 10 reps"], ["range_10_15", "10 to 15 reps"],
+        ["squat", "Squat: add weight"], ["hold", "Hold: add seconds"], ["run", "Run: repeat"]
+      ];
+      return opts.map(([v,label]) => `<option value="${v}" ${v === current ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function minimumDay() {
+      const key = todayKey();
+      const template = { day: parseKey(key).getDay(), name: "Minimum", required: true, summary: "Enough to keep the thread alive. No bargaining.", exercises: [
+        ex("minimum_pushups", "Push-ups", Number(state.settings.minPushups) || 20, "reps", "minimum", "none"),
+        ex("minimum_pullups", "Pull-ups", Number(state.settings.minPullups) || 5, "reps", "minimum", "none"),
+        ex("minimum_core", "Core reps", Number(state.settings.minCore) || 20, "reps", "minimum", "none")
+      ]};
+      state.overrides[key] = template;
+      renderAll();
+      showToast("Minimum day set");
+    }
+    function saveGeneral() {
+      state.settings.proteinTarget = Number(document.getElementById("proteinTarget").value) || 120;
+      state.settings.minPushups = Number(document.getElementById("minPushups").value) || 20;
+      state.settings.minPullups = Number(document.getElementById("minPullups").value) || 5;
+      state.settings.minCore = Number(document.getElementById("minCore").value) || 20;
+      saveState(); renderAll(); showToast("Settings saved");
+    }
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `workout-data-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          state = { ...defaultState(), ...data };
+          saveState(); renderAll(); showToast("Data imported");
+        } catch { showToast("Import failed"); }
+      };
+      reader.readAsText(file);
+    }
+    function resetAll() {
+      if (!confirm("Reset all logs, settings and progression?")) return;
+      state = defaultState(); saveState(); renderAll(); showToast("Reset complete");
+    }
+    function resetPlan() {
+      if (!confirm("Reset the weekly plan only? Logs stay saved.")) return;
+      state.plan = defaultState().plan; state.overrides = {}; saveState(); renderAll(); showToast("Plan reset");
+    }
+
+    function showModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("show");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("show"); }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1500);
+    }
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
+    }
+    function escapeAttr(str) { return escapeHtml(str); }
+    function formatNumber(n) {
+      const num = Number(n) || 0;
+      return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(1)));
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      activeView = btn.dataset.view;
+      document.getElementById(activeView).classList.add("active");
+      renderAll();
+    }));
+    document.getElementById("todayNotes").addEventListener("input", (e) => { getLog(todayKey()).notes = e.target.value; saveState(); });
+    document.getElementById("finishDayBtn").addEventListener("click", finishDay);
+    document.getElementById("overrideBtn").addEventListener("click", () => openDayEditor(parseKey(todayKey()).getDay(), todayKey()));
+    document.getElementById("minimumBtn").addEventListener("click", minimumDay);
+    document.getElementById("saveGeneralBtn").addEventListener("click", saveGeneral);
+    document.getElementById("exportBtn").addEventListener("click", exportData);
+    document.getElementById("exportBtnTop").addEventListener("click", exportData);
+    document.getElementById("importInput").addEventListener("change", e => e.target.files[0] && importData(e.target.files[0]));
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("resetPlanBtn").addEventListener("click", resetPlan);
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", e => { if (e.target.id === "modalBackdrop") closeModal(); });
+
+    renderAll();
+  </script>
+</body>
+</html>
